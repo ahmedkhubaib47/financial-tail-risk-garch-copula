@@ -57,16 +57,19 @@ select_ar <- function(x, p_max = 5L) {
 }
 
 #' GARCH(1,1) conditional variance recursion
+#'
+#' sigma2[t] = omega + alpha * eps[t-1]^2 + beta * sigma2[t-1], with
+#' sigma2[1] = sigma2_init. Evaluated with stats::filter()'s recursive
+#' (C-implemented) filter, which computes exactly this linear recursion;
+#' a test in tests/test_extended.R checks it against the explicit loop.
+#' This matters for speed: the rolling VaR backtest refits the model
+#' roughly monthly over seven years of forecasts.
 garch11_variance <- function(eps, omega, alpha, beta, sigma2_init = var(eps)) {
   n <- length(eps)
-  sigma2 <- numeric(n)
-  sigma2[1L] <- sigma2_init
-  if (n > 1L) {
-    for (t in 2:n) {
-      sigma2[t] <- omega + alpha * eps[t - 1L]^2 + beta * sigma2[t - 1L]
-    }
-  }
-  sigma2
+  if (n == 1L) return(sigma2_init)
+  x <- c(sigma2_init, omega + alpha * eps[-n]^2)
+  as.numeric(stats::filter(x, filter = beta, method = "recursive",
+                           init = 0))
 }
 
 # Negative log-likelihood on an unconstrained parameterisation.
@@ -94,13 +97,28 @@ garch11_nll <- function(theta, eps, dist) {
 #'
 #' @param eps zero-mean residual series (e.g. from select_ar()).
 #' @param dist "norm" or "t" (Student-t innovations, unit variance).
-fit_garch11 <- function(eps, dist = c("norm", "t")) {
+#' @param start optional warm start, a list with omega/alpha/beta (and
+#'   nu for dist = "t"), e.g. the previous fit in a rolling backtest.
+#'   The estimator is unchanged; only the optimiser's starting point
+#'   moves, which matters when refitting on overlapping windows.
+fit_garch11 <- function(eps, dist = c("norm", "t"), start = NULL) {
   dist <- match.arg(dist)
   eps <- eps[is.finite(eps)]
   v <- var(eps)
-  # Starting values: persistence 0.95, alpha 0.08, nu 8.
-  theta0 <- c(log(0.05 * v), qlogis(0.95 / 0.999), qlogis(0.08 / 0.95))
-  if (dist == "t") theta0 <- c(theta0, log(6))
+  if (!is.null(start)) {
+    persistence <- min(max(start$alpha + start$beta, 0.01), 0.998)
+    alpha_share <- min(max(start$alpha / persistence, 0.001), 0.999)
+    theta0 <- c(log(max(start$omega, 1e-8)),
+                qlogis(persistence / 0.999), qlogis(alpha_share))
+    if (dist == "t") {
+      nu0 <- if (is.finite(start$nu)) max(start$nu, 2.1) else 8
+      theta0 <- c(theta0, log(nu0 - 2))
+    }
+  } else {
+    # Starting values: persistence 0.95, alpha 0.08, nu 8.
+    theta0 <- c(log(0.05 * v), qlogis(0.95 / 0.999), qlogis(0.08 / 0.95))
+    if (dist == "t") theta0 <- c(theta0, log(6))
+  }
   opt <- optim(theta0, garch11_nll, eps = eps, dist = dist,
                method = "BFGS", control = list(maxit = 500L, reltol = 1e-10))
   theta <- opt$par
