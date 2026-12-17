@@ -1,0 +1,15 @@
+Package: tailriskgarchcopula
+Title: Financial Time-Series and Tail Risk Modeling (Reconstruction)
+Version: 0.1.0
+Author: Ahmed Khubaib
+Description: Reconstructed implementation of a financial econometrics
+    project combining AR-GARCH(1,1) volatility modeling with Gaussian
+    and Student-t copula dependence modeling to estimate joint Value at
+    Risk and Expected Shortfall for a two-asset portfolio, with
+    out-of-sample VaR backtesting, dynamic conditional correlation,
+    multi-horizon VaR and stress-period analysis on historical market
+    data.
+Depends: R (>= 4.0)
+Imports: jsonlite, stats
+License: All rights reserved
+Encoding: UTF-8

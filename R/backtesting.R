@@ -9,7 +9,7 @@
 #     marginals, copula family chosen by AIC) are re-estimated every
 #     `refit_every` trading days (default 20, roughly monthly).
 #   * Between refits parameters are held fixed, but the conditional mean
-#     and GARCH volatility forecasts are updated daily with realised
+#     and GARCH volatility forecasts are updated daily with realized
 #     returns, so the VaR forecast still reacts to volatility clustering
 #     within each block.
 #   * VaR at each date is the empirical quantile of `n_sim` simulated
@@ -131,7 +131,7 @@ fit_portfolio_model <- function(asset1, asset2, start = NULL) {
        copula_fit = copula_fit)
 }
 
-# Standardised-residual draws from a fitted copula + marginals, using
+# Standardized-residual draws from a fitted copula + marginals, using
 # pre-drawn base variates (common random numbers across refits).
 .copula_z_draws <- function(base, copula_fit, marginals) {
   rho <- copula_fit$rho
@@ -214,7 +214,7 @@ rolling_var_backtest <- function(returns, initial_window = 750L,
       )
     }
 
-    # Conditional mean forecasts from AR coefficients and realised lags.
+    # Conditional mean forecasts from AR coefficients and realized lags.
     mu <- numeric(2L)
     for (j in 1:2) {
       coef <- model$ar_fits[[j]]$coefficients
@@ -239,7 +239,7 @@ rolling_var_backtest <- function(returns, initial_window = 750L,
     out$var_99[i] <- v99[["var"]]; out$es_99[i] <- v99[["es"]]
     out$refit_id[i] <- refit_id
 
-    # Daily volatility updating with today's realised residuals.
+    # Daily volatility updating with today's realized residuals.
     eps <- r[t, ] - mu
     for (j in 1:2) {
       g <- model$garch_fits[[j]]

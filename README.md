@@ -4,11 +4,11 @@ Financial econometrics project combining univariate volatility modeling with cop
 
 ## Problem
 
-Marginal risk models describe each asset in isolation, but portfolio losses in a crisis are driven by dependence in the tails. Combining GARCH-filtered marginals with a copula captures both volatility clustering and joint extreme movements. The extended analysis then asks the harder questions: would this model's VaR forecasts actually have covered realised losses out of sample, is dependence itself dynamic, what does 10-day risk look like beyond the square-root-of-time rule, and how do the estimates behave in the 2020 and 2022 stress periods?
+Marginal risk models describe each asset in isolation, but portfolio losses in a crisis are driven by dependence in the tails. Combining GARCH-filtered marginals with a copula captures both volatility clustering and joint extreme movements. The extended analysis then asks the harder questions: would this model's VaR forecasts actually have covered realized losses out of sample, is dependence itself dynamic, what does 10-day risk look like beyond the square-root-of-time rule, and how do the estimates behave in the 2020 and 2022 stress periods?
 
 ## Data
 
-**Historical market data** for the results below: Yahoo Finance adjusted close for SPXL and JPM, daily, 2016-12-16 to 2026-12-14 (2,511 percentage log returns). Downloaded prices are cached under `data/raw/` (git-ignored). If the download is unavailable, the analysis scripts fall back to a documented bivariate AR-GARCH-copula simulation (`R/data.R`) and label every result as simulated. SPXL/JPM are the tickers from the original analysis, subject to confirmation against the original report. Simulated quantities (Monte Carlo VaR/ES, path simulation) are labelled as such wherever they appear; everything else is computed from the historical sample.
+**Historical market data** for the results below: Yahoo Finance adjusted close for SPXL and JPM, daily, 2016-12-16 to 2026-12-14 (2,511 percentage log returns). Downloaded prices are cached under `data/raw/` (git-ignored). If the download is unavailable, the analysis scripts fall back to a documented bivariate AR-GARCH-copula simulation (`R/data.R`) and label every result as simulated. SPXL/JPM are the tickers from the original analysis, subject to confirmation against the original report. Simulated quantities (Monte Carlo VaR/ES, path simulation) are labeled as such wherever they appear; everything else is computed from the historical sample.
 
 ## Methodology
 
@@ -17,8 +17,8 @@ Core model (`scripts/run_analysis.R`):
 - Daily percentage log-return construction
 - AR order selection by AIC (orders 0–5, common estimation sample) for the conditional mean
 - GARCH(1,1) maximum likelihood, implemented directly in base R (`R/garch.R`) — normal and Student-t innovations compared by AIC
-- Standardised-residual diagnostics: Ljung-Box tests on residuals and squared residuals, ACF plots, skewness/kurtosis
-- Marginal distribution estimation for standardised residuals (normal vs scaled Student-t)
+- Standardized-residual diagnostics: Ljung-Box tests on residuals and squared residuals, ACF plots, skewness/kurtosis
+- Marginal distribution estimation for standardized residuals (normal vs scaled Student-t)
 - Gaussian and Student-t copula MLE on probability-integral-transformed residuals, with an empirical-PIT robustness check
 - Joint next-day return simulation (200,000 draws) from the selected copula, marginals, GARCH volatility forecasts and AR mean forecasts
 - Portfolio (50/50) VaR and Expected Shortfall at 95% and 99%
@@ -27,29 +27,33 @@ Core model (`scripts/run_analysis.R`):
 Extended analysis (`scripts/run_extended_analysis.R`):
 
 - **VaR backtesting** (`R/backtesting.R`): rolling one-day-ahead VaR forecasts for the 50/50 portfolio at 95% and 99%, 2019-12-11 to 2026-12-14 (1,761 forecasts). Expanding estimation window from 750 returns; full re-estimation (AR order, GARCH, marginals, copula family by AIC) every 20 trading days (89 refits), with conditional mean and GARCH volatility updated daily between refits — a documented approximation to daily refitting. Each forecast is the empirical quantile of 50,000 simulated next-day returns (common random numbers across refits). Kupiec unconditional-coverage, Christoffersen independence and conditional-coverage tests, Basel traffic-light zones, and exception clustering diagnostics.
-- **Dynamic conditional correlation** (`R/dcc.R`): Engle's DCC(1,1), own implementation via `optim`, estimated in two steps on the standardised residuals (Gaussian quasi-likelihood, correlation targeting). Compared against static correlation on the same quasi-likelihood, and against the static Student-t copula on a like-for-like copula-density basis (same PIT uniforms; a Gaussian copula carrying the DCC correlation path). Implied conditional VaR paths under each dependence specification on a weekly grid, holding marginals, means and volatilities fixed.
+- **Dynamic conditional correlation** (`R/dcc.R`): Engle's DCC(1,1), own implementation via `optim`, estimated in two steps on the standardized residuals (Gaussian quasi-likelihood, correlation targeting). Compared against static correlation on the same quasi-likelihood, and against the static Student-t copula on a like-for-like copula-density basis (same PIT uniforms; a Gaussian copula carrying the DCC correlation path). Implied conditional VaR paths under each dependence specification on a weekly grid, holding marginals, means and volatilities fixed.
 - **Multi-horizon VaR** (`R/multi_horizon.R`): 1/2/5/10/20-day VaR and ES by direct path simulation of the AR-GARCH-copula model (200,000 paths, cumulative log returns, daily rebalancing), contrasted with square-root-of-time scaling of the simulated 1-day figures.
-- **Stress-period subsamples** (`R/stress.R`): 2020 (COVID crash) and 2022 (bear market) vs full sample — realised volatility, return and standardised-residual correlation, empirical tail dependence chi(0.95), joint lower-tail rates, subsample t-copula fits, and the concentration of backtest exceptions in those windows.
+- **Stress-period subsamples** (`R/stress.R`): 2020 (COVID crash) and 2022 (bear market) vs full sample — realized volatility, return and standardized-residual correlation, empirical tail dependence chi(0.95), joint lower-tail rates, subsample t-copula fits, and the concentration of backtest exceptions in those windows.
 
 ## Results
 
 Core model, from `results/summary.md` (generated by the analysis script; figures in `results/`):
 
-- **Mean/volatility:** AR(5) selected for both assets. Student-t innovations beat normal by AIC for both (SPXL 11,911.8 vs 12,105.3; JPM 8,862.9 vs 9,127.7). GARCH persistence alpha+beta is 0.999 for SPXL (at the stationarity boundary — expected for a 3x leveraged ETF, and a reason to treat its long-horizon variance forecasts cautiously) and 0.964 for JPM. Innovation df estimates are 5.33 (SPXL) and 4.64 (JPM): heavy tails remain after volatility filtering.
-- **Diagnostics:** squared standardised residuals show no remaining ARCH effect (Ljung-Box p = 0.65 SPXL, 0.99 JPM), so the variance equation is doing its job. Residual levels still show some autocorrelation (p < 0.01 for both), so the AR mean specification is not fully adequate — a limitation, not hidden. Standardised residuals remain fat-tailed (kurtosis 6.4 and 8.0) and SPXL residuals are left-skewed (-1.01).
-- **Marginals:** scaled Student-t beats normal decisively for both assets (AIC gaps of roughly 224 and 271 points).
+- **Mean/volatility:** AR(5) selected for both assets. Student-t innovations were preferred to normal innovations by AIC for both (SPXL 11,911.8 vs 12,105.3; JPM 8,862.9 vs 9,127.7). GARCH persistence alpha+beta is 0.999 for SPXL (at the stationarity boundary — expected for a 3x leveraged ETF, and a reason to treat its long-horizon variance forecasts cautiously) and 0.964 for JPM. Innovation df estimates are 5.33 (SPXL) and 4.64 (JPM): heavy tails remain after volatility filtering.
+- **Diagnostics:** squared standardized residuals show no remaining ARCH effect (Ljung-Box p = 0.65 SPXL, 0.99 JPM), so the variance equation adequately captures conditional variance. Residual levels still show some autocorrelation (p < 0.01 for both), so the AR mean specification is not fully adequate (see Limitations). Standardized residuals remain fat-tailed (kurtosis 6.4 and 8.0) and SPXL residuals are left-skewed (-1.01).
+- **Marginals:** the scaled Student-t is preferred to the normal for both assets (AIC gaps of roughly 224 and 271 points).
 - **Copula:** Student-t copula selected over Gaussian (AIC -1,191.2 vs -1,100.5), rho = 0.605, nu = 5.16, implied tail dependence 0.263. The Gaussian copula's zero tail dependence is rejected by the data. Empirical-PIT estimates are nearly identical (rho 0.605, nu 5.32), so the conclusion is not an artefact of the parametric PIT.
 - **Next-day model VaR/ES (50/50 portfolio, losses in %):** VaR95 = 3.96%, ES95 = 5.95%, VaR99 = 7.04%, ES99 = 9.51%. These are conditional on end-of-sample volatility forecasts (SPXL 4.65%, JPM 1.73%), which are elevated relative to the full sample.
 - **Historical comparison:** unconditional empirical VaR95 = 3.70%, ES95 = 6.03%, VaR99 = 6.95%, ES99 = 10.66%, with wide bootstrap intervals at 99% (ES99 CI [8.41, 13.14]). The model and historical figures answer different questions (conditional next-day vs unconditional full-sample) and are reported side by side rather than blended.
 
 Extended analysis, from `results/extended_summary.md`:
 
-- **Backtesting:** at 99%, 24 exceptions in 1,761 forecasts (1.36% vs 1% nominal; expected 17.6) — Kupiec LR = 2.10 (p = 0.147), Christoffersen independence LR = 0.93 (p = 0.336), conditional coverage LR = 3.03 (p = 0.220), Basel traffic light **green**. At 95% the model is rejected: 114 exceptions (6.47% vs 5% nominal; expected 88.1), Kupiec p = 0.007, independence p = 0.043, conditional coverage p = 0.003, traffic light **yellow** on the same cumulative-binomial rule. In other words the model is roughly calibrated in the far tail it was built for, but its 95% VaR is systematically too tight and its 95% exceptions cluster (39 of 114 arrived within 5 trading days of the previous one; longest run 3 days). The t copula was selected at every one of the 89 refits. Daily forecasts: `results/backtest_daily.csv`; figure `results/backtest_var_exceptions.png`.
-- **DCC:** a = 0.059, b = 0.925 (persistence 0.984). The conditional correlation path ranges from 0.029 (2026-06-24) to 0.904 (2018-03-27), mean 0.582, sd 0.162 — dependence is strongly time-varying around the static estimate. On the Gaussian quasi-likelihood, DCC beats static correlation decisively (log-likelihood 626.9 vs 531.5). On the like-for-like copula-density basis, a Gaussian copula carrying the DCC path (log-likelihood 622.9) also beats the static t copula (597.6) and static Gaussian copula (551.3): in this sample, dynamic correlation captures more of the dependence structure than static tail dependence does. The two likelihood blocks are on different transformations and are not compared across blocks. Implied VaR99 (weekly grid, dependence only varying) averages 5.17% under DCC vs 5.30% under the static t copula; the difference ranges from -1.20 to +1.48 percentage points, so the choice of dependence model matters most exactly when correlation is moving. Figures: `results/dcc_correlation_path.png`, `results/dcc_var_difference.png`.
+- **Backtesting:** at 99%, 24 exceptions in 1,761 forecasts (1.36% vs 1% nominal; expected 17.6) — Kupiec LR = 2.10 (p = 0.147), Christoffersen independence LR = 0.93 (p = 0.336), conditional coverage LR = 3.03 (p = 0.220), Basel traffic light **green**. At 95% the model is rejected: 114 exceptions (6.47% vs 5% nominal; expected 88.1), Kupiec p = 0.007, independence p = 0.043, conditional coverage p = 0.003, traffic light **yellow** on the same cumulative-binomial rule. In other words, the model is approximately calibrated at the 99% level, but its 95% VaR is systematically too low and its 95% exceptions cluster (39 of 114 arrived within 5 trading days of the previous one; longest run 3 days). The t copula was selected at every one of the 89 refits. Daily forecasts: `results/backtest_daily.csv`; figure `results/backtest_var_exceptions.png`.
+- **DCC:** a = 0.059, b = 0.925 (persistence 0.984). The conditional correlation path ranges from 0.029 (2026-06-24) to 0.904 (2018-03-27), mean 0.582, sd 0.162 — dependence is strongly time-varying around the static estimate. On the Gaussian quasi-likelihood, DCC improves substantially on static correlation (log-likelihood 626.9 vs 531.5). On the like-for-like copula-density basis, a Gaussian copula carrying the DCC path (log-likelihood 622.9) also improves on the static t copula (597.6) and static Gaussian copula (551.3): in this sample, dynamic correlation captures more of the dependence structure than static tail dependence does. The two likelihood blocks are on different transformations and are not compared across blocks. Implied VaR99 (weekly grid, dependence only varying) averages 5.17% under DCC vs 5.30% under the static t copula; the difference ranges from -1.20 to +1.48 percentage points, so the choice of dependence model matters most exactly when correlation is moving. Figures: `results/dcc_correlation_path.png`, `results/dcc_var_difference.png`.
 - **Multi-horizon VaR (simulated, from end-of-sample state):** 10-day VaR95 = 11.24% and VaR99 = 19.73% by direct path simulation, vs 12.49% and 22.19% by square-root-of-time scaling — ratios of 0.90 and 0.89 (ES ratios 0.90 and 0.89). Square-root-of-time overstates 10-day risk here by roughly 11% at 99%, mainly because fat-tailed, tail-dependent daily innovations aggregate towards normality, so extreme quantiles grow more slowly than sqrt(h) relative to the fat-tailed 1-day VaR; drift compounding linearly while volatility grows like sqrt(h) contributes in the same direction, while near-unit GARCH persistence (0.999 SPXL, 0.964 JPM) limits volatility mean reversion over 10 days. The direction is state-dependent, not a general rule: from unusually low current volatility the same model can put simulated 10-day VaR above the scaled figure. Figure: `results/multi_horizon_var.png`.
-- **Stress periods (historical):** annualised portfolio volatility was 76.0% in 2020 and 48.1% in 2022 vs 38.4% full-sample; SPXL realised volatility exceeded 100% annualised in 2020. Return correlation rose to 0.814 in 2020 (full sample 0.702); standardised-residual correlation was 0.632 in 2020 and 0.680 in 2022 vs 0.588 full-sample, so dependence strengthened even after volatility filtering. Empirical chi(0.95) was 0.300 (2020) and 0.375 (2022) vs 0.284 full-sample; subsample t-copula tail dependence was 0.368 in 2020 vs 0.263 full-sample (nu imprecisely estimated on ~250 observations — indicative only). Backtest exceptions concentrated accordingly: 95% exception rates of 8.30% in 2020 and 9.16% in 2022 vs 5.57% on all other backtest days; 99% rates of 1.98% in 2020 and 0.80% in 2022 vs 1.35% elsewhere. The worst portfolio day in the sample was -28.78% on 2020-03-16. Figure: `results/stress_rolling_vol_correlation.png`.
+- **Stress periods (historical):** annualized portfolio volatility was 76.0% in 2020 and 48.1% in 2022 vs 38.4% full-sample; SPXL realized volatility exceeded 100% annualized in 2020. Return correlation rose to 0.814 in 2020 (full sample 0.702); standardized-residual correlation was 0.632 in 2020 and 0.680 in 2022 vs 0.588 full-sample, so dependence strengthened even after volatility filtering. Empirical chi(0.95) was 0.300 (2020) and 0.375 (2022) vs 0.284 full-sample; subsample t-copula tail dependence was 0.368 in 2020 vs 0.263 full-sample (nu imprecisely estimated on ~250 observations — indicative only). Backtest exceptions concentrated accordingly: 95% exception rates of 8.30% in 2020 and 9.16% in 2022 vs 5.57% on all other backtest days; 99% rates of 1.98% in 2020 and 0.80% in 2022 vs 1.35% elsewhere. The worst portfolio day in the sample was -28.78% on 2020-03-16. Figure: `results/stress_rolling_vol_correlation.png`.
 
-## Repository layout
+![Daily returns and conditional volatility](results/returns_and_volatility.png)
+
+![Out-of-sample VaR backtest exceptions](results/backtest_var_exceptions.png)
+
+## Repository structure
 
 ```
 R/garch.R          AR selection, GARCH(1,1) MLE, marginal fits, PIT
@@ -67,7 +71,7 @@ tests/test_extended.R            Extended-module tests (33 checks)
 results/           Generated summaries, figures (PNG + SVG), forecast CSVs
 ```
 
-## Reproducing
+## How to run
 
 ```sh
 Rscript tests/test_garch_copula.R   # core estimator recovery tests (23 checks)
@@ -76,7 +80,7 @@ Rscript scripts/run_analysis.R      # core analysis -> results/summary.md + figu
 Rscript scripts/run_extended_analysis.R  # extended -> results/extended_summary.md
 ```
 
-Requires R (>= 4.3 used) and the `jsonlite` package for parsing the Yahoo Finance response. All estimators (AR selection, GARCH MLE, copulas, DCC, VaR/ES, bootstrap, backtest tests) are base R. Random seeds are fixed. Runtime: the core script takes roughly a minute (bootstrap over 200,000 simulated returns); the extended script is dominated by the 89 backtest refits and takes roughly 2–5 minutes depending on the machine. Tests include hand-computed Kupiec/Christoffersen values, DCC parameter recovery on simulated data, and multi-horizon simulation checks against analytic normal benchmarks.
+Requires R (results generated with R 4.3.3) and the `jsonlite` package for parsing the Yahoo Finance response. All estimators (AR selection, GARCH MLE, copulas, DCC, VaR/ES, bootstrap, backtest tests) are base R. Random seeds are fixed. Runtime: the core script takes roughly a minute (bootstrap over 200,000 simulated returns); the extended script is dominated by the 89 backtest refits and takes roughly 2–5 minutes depending on the machine. Tests include hand-computed Kupiec/Christoffersen values, DCC parameter recovery on simulated data, and multi-horizon simulation checks against analytic normal benchmarks.
 
 ## Status
 
@@ -86,16 +90,20 @@ Reconstructed implementation, built from the documented methodology of the origi
 
 - Two-asset scope; dependence estimates are sensitive to the sample period, especially crisis windows.
 - SPXL GARCH persistence at the 0.999 boundary makes long-horizon variance forecasts fragile; one-step-ahead figures are more reliable.
-- Remaining autocorrelation in standardised-residual levels indicates the AR mean model is incomplete.
+- Remaining autocorrelation in standardized-residual levels indicates the AR mean model is incomplete.
 - Two-step estimation (AR, then GARCH, then copula) ignores parameter-estimation uncertainty across stages; bootstrap intervals cover simulation/sampling uncertainty only.
 - Copula choice materially affects tail estimates and must be justified, not assumed — hence the AIC comparison and empirical-PIT check.
 - Backtest refits are monthly (every 20 trading days) with daily volatility updating, not daily re-estimation, and the expanding window gives early data permanent weight. Exception tests have low power at 99% (17.6 expected exceptions) and say nothing about ES accuracy.
-- DCC is estimated by Gaussian quasi-likelihood on fat-tailed standardised residuals; a DCC-t or copula-DCC hybrid is the natural next step.
+- DCC is estimated by Gaussian quasi-likelihood on fat-tailed standardized residuals; a DCC-t or copula-DCC hybrid is the natural next step.
 - Multi-horizon paths hold parameters and dependence fixed over the horizon; stress windows are calendar years chosen ex post, and subsample tail-dependence estimates on ~250 observations are noisy.
 
-## Future Improvements
+## Future improvements
 
 - DCC-t / copula-DCC hybrid dependence, and regime-switching correlation
 - ES backtesting (e.g. Acerbi–Szekely) alongside the VaR exception tests
 - Joint AR-GARCH estimation and skewed innovation distributions
 - Rolling-window (rather than expanding) backtest comparison
+
+## Author
+
+**Ahmed Khubaib** — MS in Quantitative Risk Analysis and Management, Georgia State University (expected May 2027); BSc (Hons) Management Science, LUMS.

@@ -14,7 +14,7 @@ var_es <- function(portfolio_returns, levels = c(0.95, 0.99)) {
 #' Simulate next-day joint returns from the fitted model
 #'
 #' Draws copula uniforms, maps them through each asset's fitted scaled-t
-#' marginal for standardised residuals, then rescales by the GARCH
+#' marginal for standardized residuals, then rescales by the GARCH
 #' one-step-ahead volatility forecast and adds the AR mean forecast.
 simulate_next_day <- function(n_sim, copula_fit, marginals, garch_fits,
                               mean_forecasts) {

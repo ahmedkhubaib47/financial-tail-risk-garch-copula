@@ -1,15 +1,15 @@
-# Stress-period subsample analysis: realised volatility, dependence and
-# tail behaviour in named windows (2020 COVID crash, 2022 bear market)
+# Stress-period subsample analysis: realized volatility, dependence and
+# tail behavior in named windows (2020 COVID crash, 2022 bear market)
 # against full-sample estimates, and the concentration of backtest VaR
 # exceptions in those windows.
 #
 # Definitions, chosen to be transparent about what is re-estimated and
 # what is held fixed:
-#   * Realised volatility: sample standard deviation of daily
-#     percentage log returns in the window, annualised by sqrt(252).
+#   * Realized volatility: sample standard deviation of daily
+#     percentage log returns in the window, annualized by sqrt(252).
 #   * Return correlation: Pearson correlation of raw returns in the
 #     window (mixes volatility and dependence).
-#   * Standardised-residual correlation: Pearson correlation of the
+#   * Standardized-residual correlation: Pearson correlation of the
 #     full-sample GARCH-filtered residuals restricted to the window
 #     (dependence after volatility filtering; the filter itself is the
 #     full-sample fit, so this is a diagnostic, not a re-estimation).
@@ -34,7 +34,7 @@ empirical_chi <- function(u, v, level = 0.95) {
 #' Summary statistics for one subsample window
 #'
 #' @param idx logical/index vector selecting the window, applied to
-#'   returns (data.frame date, asset1, asset2), standardised residuals
+#'   returns (data.frame date, asset1, asset2), standardized residuals
 #'   z (n x 2, aligned with returns) and PIT values u (n x 2, aligned).
 subsample_stats <- function(returns, z, u, idx, weights = c(0.5, 0.5)) {
   r1 <- returns$asset1[idx]; r2 <- returns$asset2[idx]

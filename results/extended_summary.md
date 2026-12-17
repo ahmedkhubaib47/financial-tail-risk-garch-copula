@@ -2,20 +2,20 @@
 
 **Data provenance:** Historical market data: Yahoo Finance adjusted close, SPXL and JPM, daily, 2016-12-16 to 2026-12-14 (2511 daily returns).
 
-Returns are percentage log returns. Portfolio weights are 50/50 (rebalanced daily). All figures below are computed from the historical sample above except where a simulation is stated; simulated quantities are labelled as such.
+Returns are percentage log returns. Portfolio weights are 50/50 (rebalanced daily). All figures below are computed from the historical sample above except where a simulation is stated; simulated quantities are labeled as such.
 
 ## 1. Out-of-sample VaR backtesting
 
-Scheme: expanding estimation window starting with 750 returns; full re-estimation (AR order, GARCH(1,1), marginals, copula family by AIC) every 20 trading days (89 refits; student_t in 89 of 89 refits); conditional mean and GARCH volatility updated daily between refits. Each VaR forecast is the empirical quantile of 50,000 simulated next-day portfolio returns (common random numbers across refits). Forecasts run 2019-12-11 to 2026-12-14 (1761 days). Daily forecasts and exceptions: `results/backtest_daily.csv`.
+Scheme: expanding estimation window starting with 750 returns; full re-estimation (AR order, GARCH(1,1), marginals, copula family by AIC) every 20 trading days (89 refits; Student-t copula selected in 89 of 89 refits); conditional mean and GARCH volatility updated daily between refits. Each VaR forecast is the empirical quantile of 50,000 simulated next-day portfolio returns (common random numbers across refits). Forecasts run 2019-12-11 to 2026-12-14 (1761 days). Daily forecasts and exceptions: `results/backtest_daily.csv`.
 
 | Level | Exceptions | Expected | Observed rate | Kupiec LR | p | Christoffersen LR_ind | p | Conditional coverage LR | p | Traffic light |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | 95% | 114 | 88.1 | 6.47% | 7.40 | 0.007 | 4.10 | 0.043 | 11.49 | 0.003 | yellow |
 | 99% | 24 | 17.6 | 1.36% | 2.10 | 0.147 | 0.93 | 0.336 | 3.03 | 0.220 | green |
 
-Traffic-light zones use the Basel cumulative-binomial rule (green < 95%, yellow < 99.99%), which reproduces the published Basel table at 250 forecasts / 99%; applied here at 1761 forecasts. At 95% the zone is reported on the same rule for reference -- Basel zones are formally defined only for 99% VaR.
+Traffic-light zones use the Basel cumulative-binomial rule (green < 95%, yellow < 99.99%), which reproduces the published Basel table at 250 forecasts / 99%; applied here at 1761 forecasts. At 95% the zone is reported on the same rule for reference — Basel zones are formally defined only for 99% VaR.
 
-Exception clustering: at 99%, 24 exceptions, longest run 2 day(s), 2 arriving within 5 trading days of the previous exception, mean gap 74.3 trading days (expected gap under independence: 100). At 95%, 114 exceptions, longest run 3, 39 within 5 days of the previous, mean gap 15.4 (expected 20). Transition counts at 99%: n00=1713, n01=23, n10=23, n11=1.
+Exception clustering: at 99%, 24 exceptions, longest run 2 days, 2 arriving within 5 trading days of the previous exception, mean gap 74.3 trading days (expected gap under independence: 100). At 95%, 114 exceptions, longest run 3, 39 within 5 days of the previous, mean gap 15.4 (expected 20). Transition counts at 99%: n00=1713, n01=23, n10=23, n11=1.
 
 Exceptions by calendar year (first and last years are partial):
 
@@ -30,20 +30,20 @@ Exceptions by calendar year (first and last years are partial):
 | 2025 | 250 | 14 | 5.60% | 4 | 1.60% |
 | 2026 | 239 | 16 | 6.69% | 5 | 2.09% |
 
-Figure: `results/backtest_var_exceptions.png` (forecasts vs realised returns; cumulative 99% exceptions vs expected).
+Figure: `results/backtest_var_exceptions.png` (forecasts vs realized returns; cumulative 99% exceptions vs expected).
 
 ## 2. Dynamic conditional correlation
 
-DCC(1,1) on full-sample standardised residuals (2506 observations, 2016-12-23 to 2026-12-14; historical data, full-sample GARCH filter): a = 0.0588, b = 0.9254, a + b = 0.9842. The implied correlation path ranges from 0.029 (2026-06-24) to 0.904 (2018-03-27), mean 0.582, sd 0.162. Path saved to `results/dcc_correlation_path.csv`; figure `results/dcc_correlation_path.png`.
+DCC(1,1) on full-sample standardized residuals (2506 observations, 2016-12-23 to 2026-12-14; historical data, full-sample GARCH filter): a = 0.0588, b = 0.9254, a + b = 0.9842. The implied correlation path ranges from 0.029 (2026-06-24) to 0.904 (2018-03-27), mean 0.582, sd 0.162. Path saved to `results/dcc_correlation_path.csv`; figure `results/dcc_correlation_path.png`.
 
-Fit comparison -- read the comparability notes before the numbers:
+Fit comparison — read the comparability notes before the numbers:
 
 | Model | Parameters | Log-likelihood | AIC | Basis |
 |---|---:|---:|---:|---|
-| Static correlation | 1 | 531.45 | -1060.9 | Gaussian quasi-likelihood on standardised residuals |
-| DCC(1,1) | 2 | 626.90 | -1249.8 | Same quasi-likelihood, same residuals -- comparable to the row above |
+| Static correlation | 1 | 531.45 | -1060.9 | Gaussian quasi-likelihood on standardized residuals |
+| DCC(1,1) | 2 | 626.90 | -1249.8 | Same quasi-likelihood, same residuals — comparable to the row above |
 | Static Gaussian copula | 1 | 551.26 | -1100.5 | Copula density on PIT uniforms |
-| Gaussian copula, DCC rho path (plug-in) | 2 | 622.85 | -1241.7 | Copula density on the same PIT uniforms -- comparable to the copula rows |
+| Gaussian copula, DCC rho path (plug-in) | 2 | 622.85 | -1241.7 | Copula density on the same PIT uniforms — comparable to the copula rows |
 | Static Student-t copula | 2 | 597.60 | -1191.2 | Copula density on the same PIT uniforms |
 
 The quasi-likelihood rows and the copula-density rows are on different data transformations and must not be compared across blocks. Within blocks: DCC vs static correlation tests whether correlation dynamics exist at all; the copula block compares dynamic-but-Gaussian dependence against static-but-tail-dependent (t) dependence on equal footing. The DCC rho path in the copula block is plugged in from the quasi-likelihood step, not re-estimated on the uniforms.
@@ -71,7 +71,7 @@ At 10 days the simulated VaR is 0.900 x the square-root-of-time figure at 95% an
 
 ## 4. Stress-period subsamples
 
-Historical data. Realised volatility is the annualised standard deviation of daily returns in the window. Standardised-residual correlation and chi(u) use the full-sample GARCH filter / PIT restricted to the window (diagnostics, not re-estimation). The subsample t copula is fitted on within-window empirical PIT; with roughly 250 observations its nu -- and hence implied tail dependence -- is imprecisely estimated and should be read as indicative. chi(0.95) is the empirical P(U2 > 0.95 | U1 > 0.95); under independence it equals 0.05. Joint lower-tail rate is P(U1 < 0.05, U2 < 0.05); under independence, 0.0025. Figure: `results/stress_rolling_vol_correlation.png`.
+Historical data. Realized volatility is the annualized standard deviation of daily returns in the window. Standardized-residual correlation and chi(u) use the full-sample GARCH filter / PIT restricted to the window (diagnostics, not re-estimation). The subsample t copula is fitted on within-window empirical PIT; with roughly 250 observations its nu -- and hence implied tail dependence -- is imprecisely estimated and should be read as indicative. chi(0.95) is the empirical P(U2 > 0.95 | U1 > 0.95); under independence it equals 0.05. Joint lower-tail rate is P(U1 < 0.05, U2 < 0.05); under independence, 0.0025. Figure: `results/stress_rolling_vol_correlation.png`.
 
 | Window | n | Ann. vol SPXL (%) | Ann. vol JPM (%) | Ann. vol port. (%) | Cor. returns | Cor. std. resid. | chi(0.95) | Joint lower 5% | t-copula rho | Tail dep. | t-copula nu | Worst portfolio day |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
@@ -94,8 +94,8 @@ Full-sample t-copula benchmark for the subsample rows: rho = 0.605, nu = 5.16, t
 - Backtest refits are monthly (every 20 trading days) with daily volatility updating, not daily re-estimation; parameter staleness within a block is part of what is being tested, and a daily-refit backtest could differ slightly.
 - The expanding window gives early data permanent weight; a rolling window would adapt faster after regime changes but estimate tail parameters on less data.
 - Exception tests have low power at 99% even with this many forecasts (under 20 expected exceptions); non-rejection is weak evidence, and the tests say nothing about ES accuracy or loss magnitude beyond VaR.
-- DCC is estimated by Gaussian quasi-likelihood on standardised residuals whose marginals are fat-tailed; the copula-block comparison mitigates but does not eliminate the resulting specification tension. A DCC-t or copula-DCC hybrid is the natural next step.
+- DCC is estimated by Gaussian quasi-likelihood on standardized residuals whose marginals are fat-tailed; the copula-block comparison mitigates but does not eliminate the resulting specification tension. A DCC-t or copula-DCC hybrid is the natural next step.
 - Multi-horizon paths hold parameters and copula dependence fixed over the horizon and ignore parameter uncertainty; SPXL persistence at the 0.999 boundary makes its variance path over 10-20 days especially model-dependent.
-- Stress windows are calendar years chosen ex post; subsample tail-dependence estimates on ~250 observations are noisy, and full-sample filtering leaks a small amount of future information into the standardised residuals used for window diagnostics.
+- Stress windows are calendar years chosen ex post; subsample tail-dependence estimates on ~250 observations are noisy, and full-sample filtering leaks a small amount of future information into the standardized residuals used for window diagnostics.
 
 Generated 2026-12-16 with R version 4.3.3 (2024-02-29). Extended script runtime 481.7 s (backtest 252.7 s).

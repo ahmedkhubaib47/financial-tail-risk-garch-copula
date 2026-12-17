@@ -6,7 +6,7 @@
 # Outputs: results/summary.md and figures in results/ (PNG + SVG).
 # Data: Yahoo Finance adjusted close for SPXL and JPM (cached in data/raw/).
 # If the download fails, a documented simulation fallback is used and all
-# results are labelled as simulated.
+# results are labeled as simulated.
 
 set.seed(20261214L)
 source(file.path("R", "garch.R"))
@@ -46,7 +46,7 @@ garch_fits <- lapply(seq_len(2L), function(j) {
   if (garch_t[[j]]$aic < garch_norm[[j]]$aic) garch_t[[j]] else garch_norm[[j]]
 })
 
-# Standardised residuals on a common sample for the copula stage.
+# Standardized residuals on a common sample for the copula stage.
 z <- cbind(garch_fits[[1L]]$std_resid, garch_fits[[2L]]$std_resid)
 # AR residuals may start at different dates if orders differ; align on the
 # shorter series by trimming the head of the longer one.
@@ -108,7 +108,7 @@ plot_both("returns_and_volatility", 1100, 700, function() {
   for (j in 1:2) {
     r <- asset_returns[[j]]
     sig <- garch_fits[[j]]$sigma
-    plot(tail(returns$date, length(r)), r, type = "l", col = "grey40",
+    plot(tail(returns$date, length(r)), r, type = "l", col = "gray40",
          xlab = "", ylab = "Return (%)",
          main = sprintf("%s daily returns and GARCH(1,1) volatility", labels[j]))
     lines(tail(returns$date, length(sig)), 2 * sig, col = "firebrick")
@@ -120,7 +120,7 @@ plot_both("acf_standardised_residuals", 1100, 700, function() {
   par(mfrow = c(2L, 2L), mar = c(3, 4, 2, 1))
   for (j in 1:2) {
     zz <- list(z1, z2)[[j]]
-    acf(zz, lag.max = 30L, main = sprintf("%s: ACF of standardised residuals", labels[j]))
+    acf(zz, lag.max = 30L, main = sprintf("%s: ACF of standardized residuals", labels[j]))
     acf(zz^2, lag.max = 30L, main = sprintf("%s: ACF of squared std. residuals", labels[j]))
   }
 })
@@ -132,8 +132,8 @@ plot_both("pit_scatter", 800, 800, function() {
   idx <- sort(sample.int(nrow(u_par), min(1200L, nrow(u_par))))
   plot(u_par[idx, 1L], u_par[idx, 2L], pch = 16L, cex = 0.45,
        col = rgb(0.1, 0.25, 0.55, 0.45),
-       xlab = "PIT, SPXL standardised residuals",
-       ylab = "PIT, JPM standardised residuals",
+       xlab = "PIT, SPXL standardized residuals",
+       ylab = "PIT, JPM standardized residuals",
        main = "Copula observations (parametric PIT)",
        sub = sprintf("%d of %d observations plotted",
                      length(idx), nrow(u_par)))
@@ -188,7 +188,7 @@ summary_lines <- c(
           sqrt(garch_fits[[1L]]$sigma2_forecast),
           sqrt(garch_fits[[2L]]$sigma2_forecast)),
   "",
-  "## Standardised-residual diagnostics (Ljung-Box, 20 lags)",
+  "## Standardized-residual diagnostics (Ljung-Box, 20 lags)",
   "",
   "| Asset | LB(z) stat | p | LB(z^2) stat | p | Skewness | Kurtosis |",
   "|---|---:|---:|---:|---:|---:|---:|",
@@ -201,7 +201,7 @@ summary_lines <- c(
           diagnostics[[2L]]$lb_z2$statistic, diagnostics[[2L]]$lb_z2$p.value,
           diagnostics[[2L]]$skewness, diagnostics[[2L]]$kurtosis),
   "",
-  "## Marginal fits for standardised residuals",
+  "## Marginal fits for standardized residuals",
   "",
   "| Asset | Normal AIC | Scaled-t AIC | t df | t scale |",
   "|---|---:|---:|---:|---:|",
@@ -223,7 +223,8 @@ summary_lines <- c(
           cop_t$rho, cop_t_emp$rho, cop_t$nu, cop_t_emp$nu, cop_t$loglik,
           cop_t$aic, cop_t_emp$aic, cop_t$tail_dep_lower),
   "",
-  sprintf("Selected copula by AIC: **%s**.", copula_fit$family),
+  sprintf("Selected copula by AIC: **%s**.",
+          if (copula_fit$family == "student_t") "Student-t" else "Gaussian"),
   "",
   "## Next-day portfolio VaR / ES, model-implied (losses in %)",
   "",
@@ -237,7 +238,7 @@ summary_lines <- c(
   "",
   "## Historical (unconditional) portfolio VaR / ES for comparison",
   "",
-  "Empirical quantiles of realised 50/50 portfolio returns over the full",
+  "Empirical quantiles of realized 50/50 portfolio returns over the full",
   "sample; bootstrap CIs measure sampling uncertainty. These are not",
   "conditional on current volatility and are not directly comparable to",
   "the next-day model figures.",

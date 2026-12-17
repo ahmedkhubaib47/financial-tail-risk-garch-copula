@@ -1,21 +1,21 @@
 # Dynamic Conditional Correlation, DCC(1,1) of Engle (2002), estimated
 # in the usual two steps: univariate GARCH filtering first (R/garch.R),
-# then correlation dynamics on the standardised residuals here.
+# then correlation dynamics on the standardized residuals here.
 #
 #   Q_t = (1 - a - b) Qbar + a z_{t-1} z_{t-1}' + b Q_{t-1}
 #   R_t = diag(Q_t)^(-1/2) Q_t diag(Q_t)^(-1/2)
 #
-# with Qbar the sample covariance of the standardised residuals
+# with Qbar the sample covariance of the standardized residuals
 # (correlation targeting). Estimation maximises the Gaussian
 # quasi-likelihood correlation part
 #   -0.5 * sum_t [ log|R_t| + z_t' R_t^{-1} z_t - z_t' z_t ]
 # over (a, b) with a, b >= 0 and a + b < 1, via optim on a transformed
-# parameterisation. Implemented directly in base R.
+# parameterization. Implemented directly in base R.
 #
 # Fit comparisons reported by the analysis script, with comparability
 # made explicit:
 #   * DCC vs static correlation: same Gaussian quasi-likelihood on the
-#     same standardised residuals -- directly comparable.
+#     same standardized residuals -- directly comparable.
 #   * Static Student-t copula: its log-likelihood is a copula density
 #     on PIT uniforms, a different data transformation, so it is NOT
 #     comparable to the quasi-likelihood above. For a like-for-like
@@ -23,11 +23,11 @@
 #     Gaussian copula with the DCC correlation path on the same PIT
 #     uniforms as the static Gaussian and static t copulas. Note the
 #     DCC path is plugged in from the quasi-likelihood step, not
-#     re-estimated to maximise that copula density.
+#     re-estimated to maximize that copula density.
 
 #' DCC(1,1) filter: correlation path and Gaussian quasi-log-likelihood
 #'
-#' @param z n x 2 matrix of standardised residuals.
+#' @param z n x 2 matrix of standardized residuals.
 #' @return list(rho = length-n correlation path, loglik = correlation
 #'   part of the Gaussian quasi-log-likelihood).
 dcc_filter <- function(z, a, b, qbar = cov(z)) {
@@ -81,8 +81,8 @@ fit_dcc <- function(z) {
 #' Static-correlation benchmark on the same quasi-likelihood scale
 #'
 #' Constant correlation equal to the sample correlation of the
-#' standardised residuals (the a = b = 0 special case, with Qbar
-#' normalised). One estimated parameter.
+#' standardized residuals (the a = b = 0 special case, with Qbar
+#' normalized). One estimated parameter.
 static_correlation_fit <- function(z) {
   rho <- cor(z[, 1L], z[, 2L])
   # Reuse the DCC filter with a = b = 0 and unit-diagonal Qbar so the
@@ -102,7 +102,7 @@ dcc_gaussian_copula_loglik <- function(u, v, rho_path) {
   sum(dgaussian_copula(u, v, rho_path))
 }
 
-#' Simulate standardised residuals from a known DCC(1,1) (test data)
+#' Simulate standardized residuals from a known DCC(1,1) (test data)
 simulate_dcc <- function(n, a, b, rho_bar, burn = 500L) {
   total <- n + burn
   qbar <- matrix(c(1, rho_bar, rho_bar, 1), 2L, 2L)
@@ -143,7 +143,7 @@ conditional_var_series <- function(mu, sigma, marginals,
   set.seed(seed)
   e1 <- rnorm(n_sim); e2 <- rnorm(n_sim); u_chi <- runif(n_sim)
 
-  # Standardised-residual draws. z1 does not depend on rho; z2 does
+  # Standardized-residual draws. z1 does not depend on rho; z2 does
   # unless rho is scalar, in which case both are fixed vectors.
   if (family == "student_t") {
     stopifnot(length(rho) == 1L)

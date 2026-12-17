@@ -15,7 +15,7 @@
 # results/backtest_daily.csv, results/dcc_correlation_path.csv.
 # Data and provenance handling are identical to run_analysis.R: Yahoo
 # Finance adjusted close for SPXL/JPM cached in data/raw/, with the
-# documented simulation fallback labelled as simulated if the download
+# documented simulation fallback labeled as simulated if the download
 # is unavailable. The full-sample model fitted here is the same model
 # as in run_analysis.R (fit_portfolio_model mirrors it exactly).
 
@@ -142,9 +142,9 @@ write.csv(fc, file.path("results", "backtest_daily.csv"),
 
 plot_both("backtest_var_exceptions", 1150, 750, function() {
   par(mfrow = c(2L, 1L), mar = c(3, 4, 2, 1))
-  plot(fc$date, fc$portfolio_return, type = "l", col = "grey55",
+  plot(fc$date, fc$portfolio_return, type = "l", col = "gray55",
        xlab = "", ylab = "Portfolio return (%)",
-       main = "One-day-ahead VaR forecasts vs realised 50/50 portfolio return")
+       main = "One-day-ahead VaR forecasts vs realized 50/50 portfolio return")
   shade_windows()
   lines(fc$date, -fc$var_95, col = "darkorange", lwd = 1.2)
   lines(fc$date, -fc$var_99, col = "firebrick", lwd = 1.2)
@@ -162,9 +162,9 @@ plot_both("backtest_var_exceptions", 1150, 750, function() {
        lwd = 1.4, xlab = "", ylab = "Cumulative exceptions",
        main = "Cumulative 99% VaR exceptions vs expected under correct coverage")
   shade_windows()
-  lines(fc$date, 0.01 * seq_len(nrow(fc)), col = "grey30", lty = 2L)
+  lines(fc$date, 0.01 * seq_len(nrow(fc)), col = "gray30", lty = 2L)
   legend("topleft", legend = c("Observed", "Expected (1% of forecasts)"),
-         col = c("firebrick", "grey30"), lty = c(1L, 2L), bty = "n",
+         col = c("firebrick", "gray30"), lty = c(1L, 2L), bty = "n",
          cex = 0.85)
 })
 
@@ -206,18 +206,18 @@ plot_both("dcc_correlation_path", 1150, 600, function() {
   par(mar = c(3, 4, 2, 1))
   plot(dates_common, dcc$rho, type = "l", col = "steelblue", lwd = 1.3,
        xlab = "", ylab = "Conditional correlation",
-       main = "DCC(1,1) conditional correlation of standardised residuals",
+       main = "DCC(1,1) conditional correlation of standardized residuals",
        ylim = range(c(dcc$rho, static_corr$rho, cop_t$rho)) +
          c(-0.03, 0.03))
   shade_windows()
-  abline(h = static_corr$rho, col = "grey30", lty = 2L)
+  abline(h = static_corr$rho, col = "gray30", lty = 2L)
   abline(h = cop_t$rho, col = "darkorange", lty = 3L, lwd = 1.4)
   legend("bottomleft",
          legend = c(sprintf("DCC(1,1), a=%.3f, b=%.3f", dcc$a, dcc$b),
                     sprintf("Static correlation (%.3f)", static_corr$rho),
                     sprintf("Static t-copula rho (%.3f)", cop_t$rho),
                     "2020 / 2022 windows"),
-         col = c("steelblue", "grey30", "darkorange",
+         col = c("steelblue", "gray30", "darkorange",
                  rgb(0.85, 0.3, 0.2, 0.35)),
          lty = c(1L, 2L, 3L, 1L), lwd = c(1.3, 1, 1.4, 6),
          bty = "n", cex = 0.85)
@@ -239,7 +239,7 @@ plot_both("dcc_var_difference", 1150, 750, function() {
        xlab = "", ylab = "Difference (pp)",
        main = "VaR 99% difference: DCC minus static t copula")
   shade_windows()
-  abline(h = 0, col = "grey30", lty = 2L)
+  abline(h = 0, col = "gray30", lty = 2L)
 })
 
 # ==========================================================================
@@ -311,7 +311,7 @@ for (nm in names(windows)) {
 }
 exc_rates <- exception_rates_by_window(fc, windows)
 
-# Rolling 63-day realised volatility and return correlation (figure).
+# Rolling 63-day realized volatility and return correlation (figure).
 roll_n <- 63L
 port_all <- as.numeric(r %*% weights)
 roll_vol <- roll_cor <- rep(NA_real_, n)
@@ -323,14 +323,14 @@ for (t in roll_n:n) {
 plot_both("stress_rolling_vol_correlation", 1150, 750, function() {
   par(mfrow = c(2L, 1L), mar = c(3, 4, 2, 1))
   plot(returns$date, roll_vol, type = "l", col = "firebrick", lwd = 1.3,
-       xlab = "", ylab = "Annualised vol (%)",
-       main = "Rolling 63-day realised volatility, 50/50 portfolio")
+       xlab = "", ylab = "Annualized vol (%)",
+       main = "Rolling 63-day realized volatility, 50/50 portfolio")
   shade_windows()
   plot(returns$date, roll_cor, type = "l", col = "steelblue", lwd = 1.3,
        xlab = "", ylab = "Correlation",
        main = "Rolling 63-day return correlation, SPXL vs JPM")
   shade_windows()
-  abline(h = stress[["Full sample"]]$cor_returns, col = "grey30",
+  abline(h = stress[["Full sample"]]$cor_returns, col = "gray30",
          lty = 2L)
 })
 
@@ -359,7 +359,10 @@ year_rows <- apply(exc_by_year, 1L, function(row) {
 })
 
 copula_counts <- table(bt$refits$copula)
-copula_mix <- paste(sprintf("%s in %d of %d refits", names(copula_counts),
+copula_labels <- c(gaussian = "Gaussian copula",
+                   student_t = "Student-t copula")
+copula_mix <- paste(sprintf("%s selected in %d of %d refits",
+                            copula_labels[names(copula_counts)],
                             as.integer(copula_counts), nrow(bt$refits)),
                     collapse = "; ")
 
@@ -407,7 +410,7 @@ summary_lines <- c(
   paste("Returns are percentage log returns. Portfolio weights are 50/50",
         "(rebalanced daily). All figures below are computed from the",
         "historical sample above except where a simulation is stated;",
-        "simulated quantities are labelled as such."),
+        "simulated quantities are labeled as such."),
   "",
   "## 1. Out-of-sample VaR backtesting",
   "",
@@ -436,12 +439,12 @@ summary_lines <- c(
                  "rule (green < 95%%, yellow < 99.99%%), which reproduces ",
                  "the published Basel table at 250 forecasts / 99%%; ",
                  "applied here at %d forecasts. At 95%% the zone is ",
-                 "reported on the same rule for reference -- Basel ",
+                 "reported on the same rule for reference — Basel ",
                  "zones are formally defined only for 99%% VaR."),
           nrow(fc)),
   "",
   sprintf(paste0("Exception clustering: at 99%%, %d exceptions, longest ",
-                 "run %d day(s), %d arriving within 5 trading days of ",
+                 "run %d days, %d arriving within 5 trading days of ",
                  "the previous exception, mean gap %s trading days ",
                  "(expected gap under independence: 100). At 95%%, %d ",
                  "exceptions, longest run %d, %d within 5 days of the ",
@@ -463,11 +466,11 @@ summary_lines <- c(
   year_rows,
   "",
   paste0("Figure: `results/backtest_var_exceptions.png` (forecasts vs ",
-         "realised returns; cumulative 99% exceptions vs expected)."),
+         "realized returns; cumulative 99% exceptions vs expected)."),
   "",
   "## 2. Dynamic conditional correlation",
   "",
-  sprintf(paste0("DCC(1,1) on full-sample standardised residuals ",
+  sprintf(paste0("DCC(1,1) on full-sample standardized residuals ",
                  "(%d observations, %s to %s; historical data, ",
                  "full-sample GARCH filter): a = %.4f, b = %.4f, ",
                  "a + b = %.4f. The implied correlation path ranges ",
@@ -480,17 +483,17 @@ summary_lines <- c(
           max(dcc$rho), dates_common[rho_max_i],
           mean(dcc$rho), sd(dcc$rho)),
   "",
-  "Fit comparison -- read the comparability notes before the numbers:",
+  "Fit comparison — read the comparability notes before the numbers:",
   "",
   paste0("| Model | Parameters | Log-likelihood | AIC | Basis |"),
   "|---|---:|---:|---:|---|",
-  sprintf("| Static correlation | 1 | %.2f | %.1f | Gaussian quasi-likelihood on standardised residuals |",
+  sprintf("| Static correlation | 1 | %.2f | %.1f | Gaussian quasi-likelihood on standardized residuals |",
           static_corr$loglik, static_corr$aic),
-  sprintf("| DCC(1,1) | 2 | %.2f | %.1f | Same quasi-likelihood, same residuals -- comparable to the row above |",
+  sprintf("| DCC(1,1) | 2 | %.2f | %.1f | Same quasi-likelihood, same residuals — comparable to the row above |",
           dcc$loglik, dcc$aic),
   sprintf("| Static Gaussian copula | 1 | %.2f | %.1f | Copula density on PIT uniforms |",
           cop_gauss$loglik, cop_gauss$aic),
-  sprintf("| Gaussian copula, DCC rho path (plug-in) | 2 | %.2f | %.1f | Copula density on the same PIT uniforms -- comparable to the copula rows |",
+  sprintf("| Gaussian copula, DCC rho path (plug-in) | 2 | %.2f | %.1f | Copula density on the same PIT uniforms — comparable to the copula rows |",
           dcc_cop_ll, -2 * dcc_cop_ll + 4),
   sprintf("| Static Student-t copula | 2 | %.2f | %.1f | Copula density on the same PIT uniforms |",
           cop_t$loglik, cop_t$aic),
@@ -580,9 +583,9 @@ summary_lines <- c(summary_lines,
   "",
   "## 4. Stress-period subsamples",
   "",
-  paste0("Historical data. Realised volatility is the annualised ",
+  paste0("Historical data. Realized volatility is the annualized ",
          "standard deviation of daily returns in the window. ",
-         "Standardised-residual correlation and chi(u) use the ",
+         "Standardized-residual correlation and chi(u) use the ",
          "full-sample GARCH filter / PIT restricted to the window ",
          "(diagnostics, not re-estimation). The subsample t copula is ",
          "fitted on within-window empirical PIT; with roughly 250 ",
@@ -627,7 +630,7 @@ summary_lines <- c(summary_lines,
          "weak evidence, and the tests say nothing about ES accuracy ",
          "or loss magnitude beyond VaR."),
   paste0("- DCC is estimated by Gaussian quasi-likelihood on ",
-         "standardised residuals whose marginals are fat-tailed; the ",
+         "standardized residuals whose marginals are fat-tailed; the ",
          "copula-block comparison mitigates but does not eliminate ",
          "the resulting specification tension. A DCC-t or copula-DCC ",
          "hybrid is the natural next step."),
@@ -638,7 +641,7 @@ summary_lines <- c(summary_lines,
   paste0("- Stress windows are calendar years chosen ex post; ",
          "subsample tail-dependence estimates on ~250 observations ",
          "are noisy, and full-sample filtering leaks a small amount ",
-         "of future information into the standardised residuals used ",
+         "of future information into the standardized residuals used ",
          "for window diagnostics."),
   "",
   sprintf("Generated %s with %s. Extended script runtime %.1f s (backtest %.1f s).",

@@ -4,7 +4,7 @@
 #
 # Why the two differ, in general:
 #   * Square-root-of-time is exact only for i.i.d. normal returns with
-#     constant volatility (and zero drift adjustment). 
+#     constant volatility (and zero drift adjustment).
 #   * GARCH volatility mean-reverts (or, at persistence near 1, barely
 #     does): if current volatility is above its unconditional level,
 #     later days in the horizon are expected to be calmer than day 1,
@@ -24,7 +24,7 @@
 #     convention for this comparison; a buy-and-hold portfolio would
 #     need simple returns and drifting weights.
 #
-# Path simulation is vectorised across paths: each step draws copula
+# Path simulation is vectorized across paths: each step draws copula
 # uniforms for all paths at once, maps them through the scaled-t
 # marginals, applies each asset's AR mean (using simulated lags) and
 # GARCH volatility recursion.
@@ -32,7 +32,7 @@
 #' Assemble a path-simulation model from fitted components
 #'
 #' @param history last observed returns per asset (list of two numeric
-#'   vectors, chronological), used to initialise AR lags.
+#'   vectors, chronological), used to initialize AR lags.
 make_path_model <- function(ar_fits, garch_fits, marginals, copula_fit,
                             history) {
   assets <- lapply(1:2, function(j) {

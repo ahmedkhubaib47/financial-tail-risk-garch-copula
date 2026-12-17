@@ -1,12 +1,10 @@
 # Market data acquisition with a documented simulation fallback.
 #
-# Primary source: Yahoo Finance chart API (adjusted close). The original
-# project used SPXL and JPM daily prices; Stooq was also attempted during
-# reconstruction but its download endpoint presented a JavaScript browser
-# check, so Yahoo Finance is the working source. Downloaded prices are
-# cached under data/raw/ (git-ignored). If the download fails, a bivariate
+# Primary source: Yahoo Finance chart API (adjusted close), for the
+# SPXL and JPM daily prices used in the original project. Downloaded
+# prices are cached under data/raw/ (git-ignored). If the download fails, a bivariate
 # GARCH-copula simulation with documented parameters is used instead and
-# every downstream result is labelled as simulated.
+# every downstream result is labeled as simulated.
 
 #' Download adjusted prices for one symbol from Yahoo Finance
 #'
@@ -84,7 +82,7 @@ log_returns_pct <- function(prices) {
 #' are NOT estimates from the original project.
 simulate_fallback_returns <- function(n = 2500L, seed = 20261214L) {
   set.seed(seed)
-  # Copula uniforms -> standardised t innovations (unit variance).
+  # Copula uniforms -> standardized t innovations (unit variance).
   u <- simulate_copula(n + 500L, "student_t", rho = 0.55, nu = 7)
   nu <- 7
   z <- cbind(qt(u[, 1L], nu), qt(u[, 2L], nu)) / sqrt(nu / (nu - 2))

@@ -26,7 +26,7 @@ check("GARCH omega recovered", near(fit$omega, 0.05, 0.04))
 check("GARCH alpha recovered", near(fit$alpha, 0.08, 0.05))
 check("GARCH beta recovered", near(fit$beta, 0.90, 0.07))
 check("GARCH persistence < 1", fit$alpha + fit$beta < 1)
-check("standardised residuals have unit variance",
+check("standardized residuals have unit variance",
       near(var(fit$std_resid), 1, 0.08))
 
 # --- GARCH(1,1) recovery, Student-t innovations ----------------------------

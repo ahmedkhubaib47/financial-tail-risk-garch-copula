@@ -1,5 +1,5 @@
 # Bivariate Gaussian and Student-t copulas: MLE on PIT-transformed
-# standardised residuals, simulation, and tail-dependence coefficients.
+# standardized residuals, simulation, and tail-dependence coefficients.
 # Implemented directly in base R (no copula package dependency).
 
 clip_u <- function(u, eps = 1e-10) pmin(pmax(u, eps), 1 - eps)

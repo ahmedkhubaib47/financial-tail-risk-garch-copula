@@ -2,7 +2,7 @@
 #
 # The GARCH estimator is implemented directly (no rugarch dependency) so that
 # every step of the likelihood is visible and testable. Two innovation
-# distributions are supported: normal, and Student-t standardised to unit
+# distributions are supported: normal, and Student-t standardized to unit
 # variance. Estimation is a two-step procedure used throughout the project:
 # an AR(p) model is selected by AIC for the conditional mean, then a
 # GARCH(1,1) model is fitted to the AR residuals.
@@ -72,7 +72,7 @@ garch11_variance <- function(eps, omega, alpha, beta, sigma2_init = var(eps)) {
                            init = 0))
 }
 
-# Negative log-likelihood on an unconstrained parameterisation.
+# Negative log-likelihood on an unconstrained parameterization.
 # theta = (log omega, logit persistence share, logit alpha share, log(nu-2))
 # persistence = alpha + beta is constrained below 0.999 for stationarity.
 garch11_nll <- function(theta, eps, dist) {
@@ -155,7 +155,7 @@ simulate_garch11 <- function(n, omega, alpha, beta, dist = c("norm", "t"),
   eps[(burn + 1L):total]
 }
 
-#' Fit a scaled Student-t (and normal) marginal to standardised residuals
+#' Fit a scaled Student-t (and normal) marginal to standardized residuals
 #'
 #' Returns MLEs and AIC for both, so the marginal choice for the copula
 #' probability integral transform is evidence-based rather than assumed.

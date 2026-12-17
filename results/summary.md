@@ -14,14 +14,14 @@ Returns are percentage log returns. Portfolio weights are 50/50.
 Normal-innovation AIC for comparison: SPXL 12105.3, JPM 9127.7.
 One-step-ahead volatility forecasts: SPXL 4.645%, JPM 1.725%.
 
-## Standardised-residual diagnostics (Ljung-Box, 20 lags)
+## Standardized-residual diagnostics (Ljung-Box, 20 lags)
 
 | Asset | LB(z) stat | p | LB(z^2) stat | p | Skewness | Kurtosis |
 |---|---:|---:|---:|---:|---:|---:|
 | SPXL (asset 1) | 53.76 | 0.000 | 17.11 | 0.646 | -1.008 | 6.42 |
 | JPM (asset 2) | 39.60 | 0.006 | 8.85 | 0.985 | -0.015 | 7.99 |
 
-## Marginal fits for standardised residuals
+## Marginal fits for standardized residuals
 
 | Asset | Normal AIC | Scaled-t AIC | t df | t scale |
 |---|---:|---:|---:|---:|
@@ -35,7 +35,7 @@ One-step-ahead volatility forecasts: SPXL 4.645%, JPM 1.725%.
 | Gaussian | 0.5966 (0.5969) | - | 551.26 | -1100.5 (-1094.6) | 0 |
 | Student-t | 0.6049 (0.6049) | 5.16 (5.32) | 597.60 | -1191.2 (-1177.6) | 0.2633 |
 
-Selected copula by AIC: **student_t**.
+Selected copula by AIC: **Student-t**.
 
 ## Next-day portfolio VaR / ES, model-implied (losses in %)
 
@@ -48,7 +48,7 @@ From 200,000 simulated joint returns; bootstrap CIs measure Monte Carlo uncertai
 
 ## Historical (unconditional) portfolio VaR / ES for comparison
 
-Empirical quantiles of realised 50/50 portfolio returns over the full
+Empirical quantiles of realized 50/50 portfolio returns over the full
 sample; bootstrap CIs measure sampling uncertainty. These are not
 conditional on current volatility and are not directly comparable to
 the next-day model figures.
