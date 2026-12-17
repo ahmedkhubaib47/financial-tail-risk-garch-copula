@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "Financial Time-Series and Tail Risk Modeling"
+abstract: "This repository reconstructs a financial econometrics study that combines AR-GARCH(1,1) volatility modeling with Gaussian and Student-t copula dependence modeling to estimate joint tail risk for a 50/50 SPXL/JPM portfolio, using daily Yahoo Finance adjusted-close data from 2016-12-16 to 2026-12-14 (2,511 percentage log returns), and extends it with out-of-sample VaR backtesting, dynamic conditional correlation, multi-horizon VaR, and stress-period analysis."
+authors:
+  - given-names: Ahmed
+    family-names: Khubaib
+version: "0.1.0"
+date-released: "2026-12-17"
+keywords:
+  - GARCH
+  - copula
+  - Value at Risk
+  - Expected Shortfall
+  - backtesting
+  - dynamic conditional correlation
