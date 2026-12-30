@@ -11,5 +11,5 @@ Description: Reconstructed implementation of a financial econometrics
     data.
 Depends: R (>= 4.0)
 Imports: jsonlite, stats
-License: All rights reserved
+License: MIT + file LICENSE
 Encoding: UTF-8

@@ -148,3 +148,7 @@ Machine-readable citation metadata are in [`CITATION.cff`](CITATION.cff).
 ## Author
 
 Ahmed Khubaib — MS in Quantitative Risk Analysis and Management, Georgia State University (expected May 2027); BSc (Hons) Management Science, LUMS
+
+## License
+
+Code: MIT — see `LICENSE`. The Yahoo Finance price history cached under `data/raw/` is not redistributed in this repository and remains subject to Yahoo's terms of use; it is not licensed here.
